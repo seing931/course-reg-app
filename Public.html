@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Course & Workshop Registration</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'], display: ['Plus Jakarta Sans', 'sans-serif'] },
+          colors: { tealDark: '#0f3d3e', creamBg: '#f8f7f4' }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { background-color: #f8f7f4; color: #1e293b; }
+    .card-shadow { box-shadow: 0 4px 20px -2px rgba(15, 61, 62, 0.07); }
+  </style>
+</head>
+<body class="antialiased selection:bg-teal-600 selection:text-white min-h-screen pb-16">
+
+  <!-- Toast Notifications -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
+
+  <!-- Official Header -->
+  <header class="bg-tealDark text-white py-10 px-4 relative overflow-hidden">
+    <div class="max-w-5xl mx-auto text-center relative z-10">
+      <span class="inline-block px-3.5 py-1 bg-teal-500/20 border border-teal-400/30 rounded-full text-teal-200 text-xs font-semibold mb-3">
+        Official Registration Portal
+      </span>
+      <h1 id="orgNameHeader" class="font-display font-extrabold text-2xl sm:text-4xl tracking-tight mb-2">
+        Loading Information...
+      </h1>
+      <p class="text-teal-100/80 text-sm sm:text-base max-w-xl mx-auto">
+        Please select an available course or workshop below and complete your registration details.
+      </p>
+    </div>
+  </header>
+
+  <!-- Data Loading Indicator -->
+  <div id="loadingBox" class="max-w-3xl mx-auto px-4 mt-10">
+    <div class="bg-white rounded-3xl p-10 text-center card-shadow border border-slate-100">
+      <div class="w-10 h-10 border-4 border-teal-600 border-t-transparent rounded-full animate-spin mx-auto mb-3"></div>
+      <p class="text-sm font-medium text-slate-600">Retrieving the latest course list...</p>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main id="mainContent" class="hidden max-w-5xl mx-auto px-4 -mt-6 relative z-20 space-y-8">
+
+    <!-- Available Course Cards -->
+    <section id="coursesSection">
+      <div id="coursesGrid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+    </section>
+
+    <!-- Registration Form -->
+    <section id="formCard" class="bg-white rounded-3xl card-shadow border border-slate-100 p-6 sm:p-8">
+      <div class="border-b border-slate-100 pb-5 mb-6">
+        <h2 class="font-display font-bold text-xl sm:text-2xl text-slate-800">Participant Registration Form</h2>
+        <p class="text-sm text-slate-500 mt-1">Please ensure your email address is correct so you can receive your registration confirmation.</p>
+      </div>
+
+      <!-- Selected Course Summary -->
+      <div id="selectedCourseBox" class="hidden mb-6 p-4 rounded-2xl bg-teal-50/80 border border-teal-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-teal-700">Your Selected Course:</span>
+          <h3 id="prevCourseName" class="font-bold text-base text-slate-900"></h3>
+          <p id="prevCourseMeta" class="text-xs text-slate-600 mt-0.5"></p>
+        </div>
+        <div class="shrink-0 bg-white px-4 py-2 rounded-xl border border-teal-100 text-center">
+          <span class="block text-[11px] text-slate-400 font-medium">Available Seats</span>
+          <span id="prevCourseSeats" class="font-display font-extrabold text-lg text-teal-700">0</span>
+        </div>
+      </div>
+
+      <form id="regForm" onsubmit="handleFormSubmit(event)" class="space-y-5">
+        <div>
+          <label for="courseSelect" class="block text-sm font-semibold text-slate-700 mb-1.5">Selected Course <span class="text-red-500">*</span></label>
+          <select id="courseSelect" onchange="onCourseSelectChange()" required class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-800 focus:ring-2 focus:ring-teal-500 focus:outline-none">
+            <option value="">-- Please select a course to attend --</option>
+          </select>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+          <div>
+            <label for="fullName" class="block text-sm font-semibold text-slate-700 mb-1.5">Full Name <span class="text-red-500">*</span></label>
+            <input type="text" id="fullName" required placeholder="Example: Ahmad bin Abdullah" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-teal-500 focus:outline-none">
+          </div>
+          <div>
+            <label for="email" class="block text-sm font-semibold text-slate-700 mb-1.5">Email Address <span class="text-red-500">*</span></label>
+            <input type="email" id="email" required placeholder="example@email.com" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-teal-500 focus:outline-none">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+          <div>
+            <label for="phone" class="block text-sm font-semibold text-slate-700 mb-1.5">Phone Number (WhatsApp) <span class="text-red-500">*</span></label>
+            <input type="tel" id="phone" required placeholder="Example: 0123456789" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-teal-500 focus:outline-none">
+          </div>
+          <div>
+            <label for="org" class="block text-sm font-semibold text-slate-700 mb-1.5">Organization / School <span class="text-slate-400 font-normal">(Optional)</span></label>
+            <input type="text" id="org" placeholder="Example: SMK Seri Indah" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-teal-500 focus:outline-none">
+          </div>
+        </div>
+
+        <div>
+          <label for="notes" class="block text-sm font-semibold text-slate-700 mb-1.5">Participant Notes <span class="text-slate-400 font-normal">(Optional)</span></label>
+          <textarea id="notes" rows="2" placeholder="Any special requirements or questions..." class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-teal-500 focus:outline-none"></textarea>
+        </div>
+
+        <div class="p-4 bg-slate-50 rounded-xl border border-slate-200/80">
+          <label class="flex items-start gap-3 cursor-pointer">
+            <input type="checkbox" id="consent" required class="mt-1 w-4 h-4 text-teal-600 rounded border-slate-300 focus:ring-teal-500">
+            <span class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              I consent to the organizer using this information for registration purposes and class-related communications. <span class="text-red-500">*</span>
+            </span>
+          </label>
+        </div>
+
+        <button type="submit" id="submitBtn" class="w-full py-3.5 px-6 bg-tealDark hover:bg-teal-800 disabled:bg-slate-400 text-white font-bold text-base rounded-xl shadow-lg transition flex items-center justify-center gap-2">
+          <span id="submitBtnText">Submit Registration</span>
+          <i data-lucide="arrow-right" class="w-5 h-5"></i>
+        </button>
+      </form>
+    </section>
+
+    <!-- Successful Registration Display -->
+    <section id="successCard" class="hidden bg-white rounded-3xl card-shadow border border-emerald-200 p-8 text-center space-y-5">
+      <div class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto">
+        <i data-lucide="check-circle-2" class="w-10 h-10"></i>
+      </div>
+      <div>
+        <span class="px-3 py-1 bg-emerald-50 text-emerald-700 text-xs font-bold rounded-full">Registration Successfully Saved</span>
+        <h2 class="font-display font-extrabold text-2xl text-slate-800 mt-3">Thank You, <span id="succName"></span>!</h2>
+        <p id="succEmailMsg" class="text-sm text-slate-500 mt-1 max-w-md mx-auto"></p>
+      </div>
+
+      <div class="max-w-md mx-auto bg-slate-50 rounded-2xl p-5 border border-slate-200/80 text-left space-y-2.5 text-sm">
+        <div class="flex justify-between">
+          <span class="text-slate-500">Registration ID:</span>
+          <span id="succRegId" class="font-mono font-bold text-tealDark"></span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-slate-500">Course:</span>
+          <span id="succCourse" class="font-semibold text-slate-800 text-right"></span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-slate-500">Date & Time:</span>
+          <span id="succDateTime" class="text-slate-700 text-right"></span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-slate-500">Location / Link:</span>
+          <span id="succLocation" class="text-slate-700 text-right"></span>
+        </div>
+      </div>
+
+      <div class="pt-2">
+        <button onclick="resetForm()" class="px-6 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm rounded-xl transition">
+          Register Another Participant
+        </button>
+      </div>
+    </section>
+
+    <!-- Administration Contact Footer -->
+    <footer class="text-center text-xs text-slate-500 pt-4">
+      <p id="orgFooterContact"></p>
+    </footer>
+  </main>
+
+  <script>
+    // Course ID from URL when a participant clicks a dedicated course link
+    const PRESELECTED_COURSE_ID = "<?= preselectedCourseId ?>";
+    let openCoursesList = [];
+    let isSubmitting = false;
+
+    window.onload = function() {
+      lucide.createIcons();
+      loadPublicData();
+    };
+
+    function showToast(msg, type = 'error') {
+      const container = document.getElementById('toastContainer');
+      const div = document.createElement('div');
+      const bg = type === 'success' ? 'bg-tealDark border-teal-500' : 'bg-red-600 border-red-400';
+      div.className = `pointer-events-auto px-4 py-3.5 rounded-2xl shadow-xl border text-white text-sm font-medium ${bg}`;
+      div.textContent = msg;
+      container.appendChild(div);
+      setTimeout(() => div.remove(), 4500);
+    }
+
+    function loadPublicData() {
+      google.script.run
+        .withSuccessHandler(function(res) {
+          document.getElementById('loadingBox').classList.add('hidden');
+          document.getElementById('mainContent').classList.remove('hidden');
+
+          document.getElementById('orgNameHeader').textContent = res.orgName;
+          document.getElementById('orgFooterContact').textContent = `For any inquiries, please contact ${res.orgName} (${res.orgEmail} | ${res.orgPhone})`;
+
+          openCoursesList = res.courses || [];
+          renderCourses();
+        })
+        .withFailureHandler(function(err) {
+          document.getElementById('loadingBox').innerHTML = `
+            <div class="bg-red-50 border border-red-200 rounded-2xl p-6 text-center text-red-700 text-sm">
+              Failed to load the course list. Please refresh this page.
+            </div>`;
+        })
+        .getPublicPortalData();
+    }
+
+    function renderCourses() {
+      const grid = document.getElementById('coursesGrid');
+      const select = document.getElementById('courseSelect');
+
+      select.innerHTML = '<option value="">-- Please select a course to attend --</option>';
+
+      if (!openCoursesList.length) {
+        grid.innerHTML = '<div class="col-span-full bg-white p-8 rounded-2xl text-center text-slate-500 card-shadow">No courses are currently available for registration.</div>';
+        return;
+      }
+
+      grid.innerHTML = openCoursesList.map(c => {
+        const disabled = c.remaining <= 0 || c.isExpired;
+        const badgeText = c.isExpired ? 'Expired' : (c.remaining <= 0 ? 'Full' : `${c.remaining} Seats Available`);
+        const badgeClass = disabled ? 'text-red-600 bg-red-50' : 'text-emerald-700 bg-emerald-50';
+
+        select.innerHTML += `<option value="${c.id}" ${disabled ? 'disabled' : ''}>${c.name} (${badgeText})</option>`;
+
+        return `
+          <div class="bg-white rounded-2xl p-5 card-shadow border border-slate-100 flex flex-col justify-between gap-4">
+            <div>
+              ${c.poster ? `<img src="${c.poster}" onerror="this.style.display='none'" class="w-full h-40 object-cover rounded-xl mb-3">` : ''}
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="text-xs font-semibold text-teal-700 bg-teal-50 px-2.5 py-1 rounded-lg">${c.date}</span>
+                <span class="text-xs font-bold ${badgeClass} px-2.5 py-1 rounded-lg">${badgeText}</span>
+              </div>
+              <h3 class="font-display font-bold text-lg text-slate-800 mb-1">${c.name}</h3>
+              <p class="text-xs text-slate-500 mb-3">${c.desc}</p>
+              <div class="text-xs text-slate-600 space-y-1 bg-slate-50 p-3 rounded-xl">
+                <p><strong>Instructor:</strong> ${c.instructor}</p>
+                <p><strong>Time:</strong> ${c.startTime} - ${c.endTime}</p>
+                <p><strong>Location:</strong> ${c.location}</p>
+                <p><strong>Registration Deadline:</strong> ${c.deadline}</p>
+              </div>
+            </div>
+            <button type="button" onclick="pickCourse('${c.id}')" ${disabled ? 'disabled' : ''} class="w-full py-2.5 px-4 rounded-xl text-xs font-bold transition ${disabled ? 'bg-slate-100 text-slate-400 cursor-not-allowed' : 'bg-teal-50 hover:bg-tealDark text-tealDark hover:text-white'}">
+              ${disabled ? 'Registration Closed / Full' : 'Select This Course'}
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      if (PRESELECTED_COURSE_ID) {
+        select.value = PRESELECTED_COURSE_ID;
+        onCourseSelectChange();
+      }
+    }
+
+    function pickCourse(courseId) {
+      document.getElementById('courseSelect').value = courseId;
+      onCourseSelectChange();
+      document.getElementById('formCard').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function onCourseSelectChange() {
+      const id = document.getElementById('courseSelect').value;
+      const box = document.getElementById('selectedCourseBox');
+      const c = openCoursesList.find(item => item.id === id);
+
+      if (!c) {
+        box.classList.add('hidden');
+        return;
+      }
+
+      document.getElementById('prevCourseName').textContent = c.name;
+      document.getElementById('prevCourseMeta').textContent = `${c.date} • ${c.startTime} - ${c.endTime} • ${c.location}`;
+      document.getElementById('prevCourseSeats').textContent = c.remaining;
+
+      box.classList.remove('hidden');
+    }
+
+    function handleFormSubmit(e) {
+      e.preventDefault();
+
+      if (isSubmitting) return;
+
+      const payload = {
+        courseId: document.getElementById('courseSelect').value,
+        fullName: document.getElementById('fullName').value,
+        email: document.getElementById('email').value,
+        phone: document.getElementById('phone').value,
+        org: document.getElementById('org').value,
+        notes: document.getElementById('notes').value,
+        consent: document.getElementById('consent').checked
+      };
+
+      isSubmitting = true;
+
+      const btn = document.getElementById('submitBtn');
+      const btnText = document.getElementById('submitBtnText');
+
+      btn.disabled = true;
+      btnText.textContent = 'Processing...';
+
+      google.script.run
+        .withSuccessHandler(function(res) {
+          isSubmitting = false;
+          btn.disabled = false;
+          btnText.textContent = 'Submit Registration';
+
+          if (!res.success) {
+            showToast(res.message, 'error');
+            return;
+          }
+
+          document.getElementById('formCard').classList.add('hidden');
+          document.getElementById('coursesSection').classList.add('hidden');
+
+          document.getElementById('succName').textContent = res.fullName;
+          document.getElementById('succRegId').textContent = res.regId;
+          document.getElementById('succCourse').textContent = res.courseName;
+          document.getElementById('succDateTime').textContent = res.dateTime;
+          document.getElementById('succLocation').textContent = res.location;
+
+          document.getElementById('succEmailMsg').textContent = res.emailSent
+            ? `An official confirmation email has been sent to ${res.email}. Please check your inbox or Spam folder.`
+            : `Your registration has been successfully saved, but the confirmation email could not be sent at this time. The administration team will resend it.`;
+
+          document.getElementById('successCard').classList.remove('hidden');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        })
+        .withFailureHandler(function(err) {
+          isSubmitting = false;
+          btn.disabled = false;
+          btnText.textContent = 'Submit Registration';
+
+          showToast('Server connection error. Please try again shortly.', 'error');
+        })
+        .submitPublicRegistration(payload);
+    }
+
+    function resetForm() {
+      document.getElementById('regForm').reset();
+      document.getElementById('selectedCourseBox').classList.add('hidden');
+      document.getElementById('successCard').classList.add('hidden');
+      document.getElementById('formCard').classList.remove('hidden');
+      document.getElementById('coursesSection').classList.remove('hidden');
+
+      loadPublicData();
+    }
+  </script>
+</body>
+</html>
