@@ -65,7 +65,7 @@ Built-in security screen preventing unauthorized or signed-out Google accounts f
 
 ### 7. Public Registration Portal (Course Selection)
 Participants can browse open courses with live seat counts and select a course to attend.
-![Participant Registration Form Top](img/Participant%20Registration%20Form.png)
+![Participant Registration Form Top](img/Participant%20Registration%20Form.jpeg)
 
 ### 8. Participant Registration Form
 Simple and responsive registration form with live course selection and WhatsApp contact collection.
